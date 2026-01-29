@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ONI Console</title>
+
+<style>
+:root{
+  --bg0:#04070b;
+  --bg1:#070d14;
+  --text: rgba(235,250,255,.92);
+  --muted: rgba(235,250,255,.6);
+  --oni: rgba(0,186,200,.95);
+  --ice: rgba(200,250,255,.95);
+  --panel: rgba(8,16,24,.75);
+  --border: rgba(0,186,200,.2);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:26px;
+  min-height:100vh;
+  color:var(--text);
+  font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(900px 560px at 25% 15%, rgba(0,186,200,.18), transparent 58%),
+    radial-gradient(900px 560px at 78% 32%, rgba(200,250,255,.10), transparent 62%),
+    linear-gradient(180deg, var(--bg0), var(--bg1));
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+}
+
+.wrap{
+  width:min(900px,100%);
+  text-align:center;
+  margin-top:30px;
+}
+
+.logo{
+  width:min(720px,90%);
+  filter:drop-shadow(0 0 18px rgba(0,186,200,.25));
+  margin-bottom:12px;
+}
+
+h1{
+  margin:0 0 20px;
+  letter-spacing:.18em;
+  font-weight:900;
+  text-transform:uppercase;
+  text-shadow:0 0 18px rgba(0,186,200,.18);
+}
+
+.card{
+  margin-top:20px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:30px 20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+
+.subtitle{
+  color:var(--muted);
+  letter-spacing:.12em;
+  margin-bottom:26px;
+  text-transform:uppercase;
+  font-size:13px;
+}
+
+.menu{
+  display:flex;
+  gap:22px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+a.btn{
+  text-decoration:none;
+  border:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(10,20,28,.85), rgba(5,10,16,.8));
+  color:var(--text);
+  padding:18px 36px;
+  border-radius:999px;
+  font-weight:900;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-size:14px;
+  transition:all .15s ease;
+  box-shadow:
+    0 0 0 1px rgba(200,250,255,.05) inset,
+    0 12px 28px rgba(0,0,0,.35);
+}
+
+a.btn:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.15);
+  box-shadow:
+    0 0 24px rgba(0,186,200,.25),
+    0 0 0 1px rgba(200,250,255,.1) inset;
+}
+
+.footer{
+  margin-top:28px;
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <!-- Logo -->
+  <img class="logo"
+    src="https://raw.githubusercontent.com/EtowTheOfficeCat/Padua-Redemption/refs/heads/main/ONI_long_transparentbg.png"
+    alt="ONI — Office of Naval Intelligence">
+
+  <h1>Interception & Decryption tools</h1>
+
+  <div class="card">
+    <div class="subtitle">
+      Office of Naval Intelligence • Experimental Systems Division
+    </div>
+
+    <div class="menu">
+      <a class="btn" href="Waveform.html">Waveform Decoder</a>
+      <a class="btn" href="Decryption.html">Decryption Console</a>
+    </div>
+
+    <div class="footer">
+      Authorized Personnel Only • Signal Analysis Division
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

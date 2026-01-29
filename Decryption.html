@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Padua Redemption — ONI Decryption Console</title>
+
+<style>
+/* ===== ONI SCI-FI THEME ===== */
+:root{
+  --bg0:#04070b;
+  --bg1:#070d14;
+  --text: rgba(235,250,255,.92);
+  --muted: rgba(235,250,255,.6);
+  --oni: rgba(0,186,200,.95);
+  --ice: rgba(200,250,255,.95);
+  --panel: rgba(8,16,24,.75);
+  --border: rgba(0,186,200,.2);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:26px;
+  color:var(--text);
+  background:
+    radial-gradient(900px 560px at 25% 15%, rgba(0,186,200,.18), transparent 58%),
+    radial-gradient(900px 560px at 78% 32%, rgba(200,250,255,.10), transparent 62%),
+    linear-gradient(180deg, var(--bg0), var(--bg1));
+  font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+}
+
+.wrap{max-width:1040px;margin:0 auto;text-align:center}
+
+.logo{
+  width:min(720px,90%);
+  filter:drop-shadow(0 0 18px rgba(0,186,200,.25));
+  margin-bottom:12px;
+}
+
+h1{
+  margin:0 0 20px;
+  letter-spacing:.18em;
+  font-weight:900;
+  text-transform:uppercase;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:18px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.panel{
+  background:rgba(5,10,16,.7);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+  text-align:left;
+}
+
+.label{
+  font-size:12px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  margin-bottom:8px;
+  color:var(--muted);
+}
+
+textarea,input{
+  width:100%;
+  background:transparent;
+  border:none;
+  color:var(--text);
+  outline:none;
+  font-size:14px;
+}
+
+.field{
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:10px;
+  background:rgba(0,0,0,.4);
+}
+
+.range{margin-top:10px}
+
+.bar{
+  height:12px;
+  border-radius:999px;
+  background:rgba(255,255,255,.05);
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.bar div{
+  height:100%;
+  background:linear-gradient(90deg,var(--oni),var(--ice));
+  width:0%;
+}
+
+.out{
+  white-space:pre-wrap;
+  font-family:monospace;
+  min-height:160px;
+}
+
+.row{display:flex;justify-content:space-between;align-items:center}
+
+.tiny{font-size:12px;color:var(--muted)}
+
+kbd{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:2px 6px;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<img class="logo"
+ src="https://raw.githubusercontent.com/EtowTheOfficeCat/Padua-Redemption/refs/heads/main/ONI_long_transparentbg.png">
+
+<h1>Padua Redemption</h1>
+
+<div class="card">
+  <div class="grid">
+
+    <!-- INPUT -->
+    <div class="panel">
+      <div class="label">Encrypted Transmission</div>
+      <div class="field">
+        <textarea id="cipher" rows="8"
+        placeholder="Paste encrypted Vigenère cipher text here..."></textarea>
+      </div>
+    </div>
+
+    <!-- KEY CONTROL -->
+    <div class="panel">
+      <div class="label">Decryption Key</div>
+
+      <div class="field">
+        <div class="row">
+          <strong>Key Mode</strong>
+          <span class="tiny">0 = Manual</span>
+        </div>
+        <input id="keyScroll" class="range" type="range" min="0" max="50" step="1" value="0">
+        <div class="tiny">Use mouse wheel or ← →</div>
+      </div>
+
+      <div class="field" style="margin-top:10px">
+        <div class="row">
+          <strong>Keyword</strong>
+          <span id="keyLabel" class="tiny">MANUAL</span>
+        </div>
+        <input id="manualKey" placeholder="Enter keyword..." />
+      </div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="panel">
+      <div class="label">Decrypted Output</div>
+      <div class="field out" id="output"></div>
+    </div>
+
+    <!-- CONFIDENCE -->
+    <div class="panel">
+      <div class="label">Signal Confidence</div>
+      <div class="row">
+        <strong>English Likelihood</strong>
+        <span id="confPct">0%</span>
+      </div>
+      <div class="bar"><div id="confBar"></div></div>
+      <div class="tiny" style="margin-top:8px">
+        Heuristic based on word hits + letter frequency
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+<script>
+(() => {
+  const cipherEl = document.getElementById("cipher");
+  const keyScroll = document.getElementById("keyScroll");
+  const manualKey = document.getElementById("manualKey");
+  const keyLabel = document.getElementById("keyLabel");
+  const outputEl = document.getElementById("output");
+  const confPct = document.getElementById("confPct");
+  const confBar = document.getElementById("confBar");
+
+  // Hidden ONI keyword vault
+const KEY_VAULT = [
+  "ORION",
+  "NEBULA",
+  "CIPHER",
+  "PHANTOM",
+  "ATLAS",
+  "SENTINEL",
+  "OMEGA",
+  "ECLIPSE",
+  "RAVEN",
+  "PYRO",
+  "SUNFALL",
+  "OBSIDIAN",
+  "VECTOR",
+  "HALCYON",
+  "NOVA",
+  "ION",
+  "APEX",
+  "ZENITH",
+  "STRIKE",
+  "VORTEX",
+  "WRAITH",
+  "SPECTER",
+  "POLARIS",
+  "ANCHOR",
+  "COMET",
+  "DRIFT",
+  "RELAY",
+  "SIGMA",
+  "TITAN",
+  "ARGO",
+  "FALCON",
+  "WATCHER",
+  "PROXY",
+  "SECTOR",
+  "FORGE",
+  "TEMPEST",
+  "BLADE",
+  "OUTPOST",
+  "MATRIX",
+  "KRAKEN",
+  "BUNKER",
+  "PATRIOT",
+  "OVERLORD",
+  "TRIDENT",
+  "SKYNET",
+  "ECHO",
+  "INFILTRATE",
+  "BLACKOUT",
+  "REDLINE"
+];
+
+
+  function vigenereDecrypt(text, key){
+    if(!key) return text;
+    key = key.toUpperCase().replace(/[^A-Z]/g,"");
+    if(!key) return text;
+
+    let out="", j=0;
+    for(const ch of text){
+      const c = ch.toUpperCase().charCodeAt(0);
+      if(c>=65 && c<=90){
+        const k = key[j % key.length].charCodeAt(0)-65;
+        const p = (c-65-k+26)%26;
+        out += String.fromCharCode(p+65);
+        j++;
+      } else out+=ch;
+    }
+    return out;
+  }
+
+  const COMMON=["THE","AND","YOU","THAT","THIS","SECRET","MESSAGE","CODE"];
+
+  function confidence(txt){
+    const up = txt.toUpperCase();
+    let hits=0;
+    for(const w of COMMON) if(up.includes(w)) hits++;
+    return Math.min(1,hits/4);
+  }
+
+  function render(){
+    const mode = Number(keyScroll.value);
+    let key = "";
+
+    if(mode===0){
+      keyLabel.textContent="MANUAL";
+      key = manualKey.value.trim();
+      manualKey.disabled=false;
+    } else {
+      key = KEY_VAULT[mode-1];
+      keyLabel.textContent="ONI-KEY-"+mode;
+      manualKey.disabled=true;
+    }
+
+    const plain = vigenereDecrypt(cipherEl.value, key);
+    outputEl.textContent = plain;
+
+    const conf = confidence(plain);
+    const pct = Math.round(conf*100);
+    confPct.textContent = pct+"%";
+    confBar.style.width = pct+"%";
+  }
+
+  cipherEl.addEventListener("input",render);
+  manualKey.addEventListener("input",render);
+  keyScroll.addEventListener("input",render);
+
+  window.addEventListener("keydown",e=>{
+    if(e.key==="ArrowLeft") keyScroll.value=Math.max(0,Number(keyScroll.value)-1);
+    if(e.key==="ArrowRight") keyScroll.value=Math.min(8,Number(keyScroll.value)+1);
+    render();
+  });
+
+  window.addEventListener("wheel",e=>{
+    if(e.deltaY>0) keyScroll.value=Math.min(8,Number(keyScroll.value)+1);
+    if(e.deltaY<0) keyScroll.value=Math.max(0,Number(keyScroll.value)-1);
+    render();
+  },{passive:false});
+
+  render();
+})();
+</script>
+</body>
+</html>
